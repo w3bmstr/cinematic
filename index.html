@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Daniel Wilds — Cinematic Web Designer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://api.fontshare.com/v2/css?f[]=space-grotesk@500,700&f[]=satoshi@400,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #050816;
+      --bg-2: #0f172a;
+      --bg-3: #1e293b;
+      --accent-violet: #7c3aed;
+      --accent-cyan: #22d3ee;
+      --accent-amber: #fbbf24;
+      --glass: rgba(15, 23, 42, 0.75);
+      --glass-border: rgba(148, 163, 184, 0.35);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Satoshi", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top left, var(--bg-2), var(--bg-1) 40%, var(--bg-3) 80%);
+      overflow-x: hidden;
+    }
+
+    /* Animated background orbits */
+    .bg-orbit {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.35), transparent 60%);
+      filter: blur(40px);
+      pointer-events: none;
+      z-index: -1;
+      animation: orbit 18s linear infinite;
+      top: 10%;
+      left: -10%;
+    }
+
+    .bg-orbit.orbit-2 {
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.35), transparent 60%);
+      top: 60%;
+      right: -10%;
+      left: auto;
+      animation-duration: 26s;
+    }
+
+    @keyframes orbit {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(40px, -20px, 0) scale(1.1); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Top bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(
+        to bottom,
+        rgba(15, 23, 42, 0.85),
+        rgba(15, 23, 42, 0.55)
+      );
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .brand-mark {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+      background: linear-gradient(120deg, var(--accent-violet), var(--accent-cyan), var(--accent-amber));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: brandGradient 8s ease-in-out infinite;
+    }
+
+    .brand-tagline {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    @keyframes brandGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Menu toggle */
+    .menu-toggle {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: radial-gradient(circle at 30% 0%, rgba(124, 58, 237, 0.35), rgba(15, 23, 42, 0.9));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .menu-toggle::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.35), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .menu-toggle:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+      border-color: rgba(34, 211, 238, 0.8);
+    }
+
+    .menu-toggle:hover::before {
+      opacity: 1;
+    }
+
+    .menu-line {
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+    }
+
+    /* Bottom dock nav */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(520px, 100% - 1.5rem);
+      padding: 0.5rem;
+      border-radius: 999px;
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.95),
+        rgba(15, 23, 42, 0.85)
+      );
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.35rem;
+      z-index: 20;
+    }
+
+    .dock-item {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.45rem 0.2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    .dock-icon {
+      font-size: 1.2rem;
+      position: relative;
+    }
+
+    .dock-item::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.35), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .dock-item.active {
+      color: var(--text-main);
+      transform: translateY(-2px);
+    }
+
+    .dock-item.active::before {
+      opacity: 1;
+    }
+
+    .dock-item:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Mega menu overlay */
+    .mega-menu {
+      position: fixed;
+      inset: 0;
+      padding: 4rem 1.25rem 5rem;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+      backdrop-filter: blur(28px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 15;
+    }
+
+    .mega-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .mega-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap: 1.75rem;
+    }
+
+    .mega-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .mega-title {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .mega-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .mega-link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 0.9rem;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      text-decoration: none;
+      color: var(--text-main);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .mega-link::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.35), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .mega-link-label {
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .mega-link-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .mega-link:hover {
+      border-color: rgba(34, 211, 238, 0.8);
+      background: rgba(15, 23, 42, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .mega-link:hover::before {
+      opacity: 1;
+    }
+
+    .mega-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .mega-card {
+      position: relative;
+      border-radius: 1.4rem;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.8), rgba(34, 211, 238, 0.8), rgba(251, 191, 36, 0.8));
+      overflow: hidden;
+    }
+
+    .mega-card-glow {
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at 0% 0%, rgba(34, 211, 238, 0.4), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0.7;
+      animation: cardGlow 16s ease-in-out infinite;
+    }
+
+    @keyframes cardGlow {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(40px, -20px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    .mega-card-content {
+      position: relative;
+      border-radius: 1.3rem;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.95));
+      padding: 1.1rem 1.1rem 1.2rem;
+    }
+
+    .mega-card-kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .mega-card-title {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.2rem;
+      margin: 0.3rem 0;
+    }
+
+    .mega-card-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .mega-cta {
+      margin-top: 0.8rem;
+      border-radius: 999px;
+      border: none;
+      padding: 0.6rem 1.3rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: #0b1120;
+      background: linear-gradient(120deg, var(--accent-cyan), var(--accent-violet), var(--accent-amber));
+      background-size: 200% 200%;
+      animation: ctaGradient 10s ease-in-out infinite;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.9);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @keyframes ctaGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .mega-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 1);
+    }
+
+    .mega-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .mega-meta-pill {
+      font-size: 0.75rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 7rem 1.5rem 5rem;
+      text-align: center;
+    }
+
+    .hero-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-family: "Space Grotesk";
+      font-size: clamp(2.6rem, 6vw, 3.8rem);
+      line-height: 1.1;
+      background: linear-gradient(120deg, #ffffff, var(--accent-violet), var(--accent-cyan));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: brandGradient 12s ease-in-out infinite;
+    }
+
+    .hero-subtitle {
+      max-width: 520px;
+      margin: 1.2rem auto 2.2rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .hero-cta {
+      padding: 0.9rem 2.2rem;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--accent-cyan), var(--accent-violet));
+      border: none;
+      color: #050816;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.9);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 1);
+    }
+
+    /* Services */
+    .services {
+      padding: 4rem 1.5rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      font-family: "Space Grotesk";
+    }
+
+    .service-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .service-card {
+      padding: 1.6rem;
+      border-radius: 1.1rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.25), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .service-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .service-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .service-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Portfolio */
+    .portfolio {
+      padding: 4rem 1.5rem;
+    }
+
+    .portfolio-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.2rem;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .portfolio-item {
+      height: 220px;
+      border-radius: 1.1rem;
+      background: radial-gradient(circle at top left, var(--accent-violet), var(--accent-cyan));
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.9);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .portfolio-item::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.35), transparent 60%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .portfolio-item:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 1);
+    }
+
+    .portfolio-item:hover::before {
+      opacity: 1;
+    }
+
+    /* Testimonials */
+    .testimonials {
+      padding: 4rem 1.5rem;
+      text-align: center;
+    }
+
+    .testimonial-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.9);
+      padding: 2.2rem;
+      border-radius: 1.2rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .testimonial-shell::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.35), transparent 60%);
+      opacity: 0.4;
+      mix-blend-mode: screen;
+    }
+
+    .testimonial-text {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-author {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Contact */
+    .contact {
+      padding: 4rem 1.5rem;
+      text-align: center;
+    }
+
+    .contact-cta {
+      padding: 1rem 2.4rem;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--accent-cyan), var(--accent-violet));
+      border: none;
+      color: #050816;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.9);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .contact-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 1);
+    }
+
+    /* Footer */
+    .footer {
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .mega-inner {
+        grid-template-columns: 1fr;
+      }
+
+      .mega-card-content {
+        padding: 1rem;
+      }
+
+      .hero {
+        padding-top: 6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-orbit"></div>
+  <div class="bg-orbit orbit-2"></div>
+
+  <!-- Top Navigation -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-mark">Daniel Wilds</span>
+      <span class="brand-tagline">Web Designer</span>
+    </div>
+    <button class="menu-toggle" aria-label="Open navigation">
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+    </button>
+  </header>
+
+  <!-- Bottom Dock Navigation -->
+  <nav class="bottom-dock">
+    <button class="dock-item active">
+      <span class="dock-icon">🏠</span>
+      <span class="dock-label">Home</span>
+    </button>
+    <button class="dock-item">
+      <span class="dock-icon">🎨</span>
+      <span class="dock-label">Portfolio</span>
+    </button>
+    <button class="dock-item">
+      <span class="dock-icon">🧩</span>
+      <span class="dock-label">Services</span>
+    </button>
+    <button class="dock-item">
+      <span class="dock-icon">⭐</span>
+      <span class="dock-label">Reviews</span>
+    </button>
+    <button class="dock-item">
+      <span class="dock-icon">✉️</span>
+      <span class="dock-label">Contact</span>
+    </button>
+  </nav>
+
+  <!-- Mega Menu -->
+  <div class="mega-menu" aria-hidden="true">
+    <div class="mega-inner">
+      <div class="mega-left">
+        <h2 class="mega-title">Services</h2>
+        <ul class="mega-list">
+          <li>
+            <a href="#" class="mega-link">
+              <span class="mega-link-label">Web Design</span>
+              <span class="mega-link-meta">Modern, cinematic, responsive layouts.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="mega-link">
+              <span class="mega-link-label">Graphic Design</span>
+              <span class="mega-link-meta">Branding, logos, posters, UI assets.</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="mega-link">
+              <span class="mega-link-label">Web Development</span>
+              <span class="mega-link-meta">Frontend builds, animations, interactions.</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="mega-right">
+        <div class="mega-card">
+          <div class="mega-card-glow"></div>
+          <div class="mega-card-content">
+            <p class="mega-card-kicker">Featured</p>
+            <h3 class="mega-card-title">Cinematic Portfolio Experience</h3>
+            <p class="mega-card-text">
+              A premium interactive portfolio layout designed for creative professionals who want to stand out.
+            </p>
+            <button class="mega-cta">View Project</button>
+          </div>
+        </div>
+        <div class="mega-meta-row">
+          <span class="mega-meta-pill">Available 2026</span>
+          <span class="mega-meta-pill">Worldwide</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-inner">
+      <h1 class="hero-title">Cinematic Web Experiences<br>for Bold Brands</h1>
+      <p class="hero-subtitle">
+        I design and build premium interactive websites with motion, depth, and personality.
+      </p>
+      <button class="hero-cta">Start a Project</button>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services">
+    <h2 class="section-title">Services</h2>
+    <div class="service-grid">
+      <div class="service-card">
+        <h3>Web Design</h3>
+        <p>Modern layouts, cinematic hero sections, responsive design.</p>
+      </div>
+      <div class="service-card">
+        <h3>Graphic Design</h3>
+        <p>Branding, logos, posters, UI kits, and visual identity systems.</p>
+      </div>
+      <div class="service-card">
+        <h3>Web Development</h3>
+        <p>Frontend builds, animations, interactions, and performance.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="portfolio">
+    <h2 class="section-title">Portfolio</h2>
+    <div class="portfolio-grid">
+      <div class="portfolio-item"></div>
+      <div class="portfolio-item"></div>
+      <div class="portfolio-item"></div>
+      <div class="portfolio-item"></div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials">
+    <h2 class="section-title">Testimonials</h2>
+    <div class="testimonial-shell">
+      <p class="testimonial-text">
+        “Daniel’s work is absolutely next‑level. The motion, the polish, the detail — unmatched.”
+      </p>
+      <p class="testimonial-author">— Client Name</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact">
+    <h2 class="section-title">Let’s Build Something</h2>
+    <button class="contact-cta">Contact Me</button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>© 2026 Daniel Wilds — Web Designer</p>
+  </footer>
+
+  <script>
+    const menuToggle = document.querySelector(".menu-toggle");
+    const megaMenu = document.querySelector(".mega-menu");
+    const dockItems = document.querySelectorAll(".dock-item");
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = megaMenu.classList.toggle("open");
+      document.body.style.overflow = isOpen ? "hidden" : "";
+    });
+
+    dockItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        dockItems.forEach((i) => i.classList.remove("active"));
+        item.classList.add("active");
+        const label = item.querySelector(".dock-label").textContent.toLowerCase();
+        const sectionMap = {
+          home: ".hero",
+          portfolio: ".portfolio",
+          services: ".services",
+          reviews: ".testimonials",
+          contact: ".contact",
+        };
+        const selector = sectionMap[label];
+        if (selector) {
+          const target = document.querySelector(selector);
+          if (target) {
+            window.scrollTo({
+              top: target.offsetTop - 70,
+              behavior: "smooth",
+            });
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
